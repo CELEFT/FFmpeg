@@ -291,8 +291,10 @@ static int h264_init_context(AVCodecContext *avctx, H264Context *h)
     h->avctx                 = avctx;
     h->cur_chroma_format_idc = -1;
 
-    h->width_from_caller     = avctx->width;
-    h->height_from_caller    = avctx->height;
+    h->width_from_caller        = avctx->width;
+    h->height_from_caller       = avctx->height;
+    h->has_b_frames_from_caller = avctx->has_b_frames;
+    h->sps_history.can_reset    = 1;
 
     h->workaround_bugs       = avctx->workaround_bugs;
     h->flags                 = avctx->flags;
@@ -491,6 +493,7 @@ static av_cold void h264_decode_flush(AVCodecContext *avctx)
 
     ff_h264_free_tables(h);
     h->context_initialized = 0;
+    h->sps_history.can_reset = 1;
 
     if (FF_HW_HAS_CB(avctx, flush))
         FF_HW_SIMPLE_CALL(avctx, flush);
@@ -789,8 +792,8 @@ static int decode_nal_units(H264Context *h, AVBufferRef *buf_ref,
                 break;
             av_log(h->avctx, AV_LOG_DEBUG,
                    "SPS decoding failure, trying again with the complete NAL\n");
-            init_get_bits8(&tmp_gb, nal->raw_data + 1, nal->raw_size - 1);
-            if (ff_h264_decode_seq_parameter_set(&tmp_gb, avctx, &h->ps, 0) >= 0)
+            if (init_get_bits8(&tmp_gb, nal->raw_data + 1, nal->raw_size - 1) >= 0 &&
+                ff_h264_decode_seq_parameter_set(&tmp_gb, avctx, &h->ps, 0) >= 0)
                 break;
             ff_h264_decode_seq_parameter_set(&nal->gb, avctx, &h->ps, 1);
             break;

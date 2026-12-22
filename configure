@@ -2464,6 +2464,7 @@ HEADERS_LIST="
     malloc_h
     poll_h
     pthread_np_h
+    shine_shine_h
     sys_hwprobe_h
     sys_param_h
     sys_resource_h
@@ -2697,6 +2698,7 @@ HAVE_LIST="
 
 # options emitted with CONFIG_ prefix but not available on the command line
 CONFIG_EXTRA="
+    aacsbr
     aandcttables
     ac3dsp
     adts_header
@@ -2712,13 +2714,16 @@ CONFIG_EXTRA="
     cbs_av1
     cbs_av1_lavf
     cbs_h264
+    cbs_h264_lavf
     cbs_h265
+    cbs_h265_lavf
     cbs_h266
     cbs_jpeg
     cbs_lcevc
     cbs_mpeg2
     cbs_vp8
     cbs_vp9
+    cbs_vp9_lavf
     celp_math
     d3d12_intra_refresh
     d3d12_motion_estimator
@@ -2766,6 +2771,7 @@ CONFIG_EXTRA="
     lgplv3
     libx262
     libx264_hdr10
+    libx264_interlaced_420_8bit
     llauddsp
     llviddsp
     llvidencdsp
@@ -3084,7 +3090,7 @@ vvc_sei_select="golomb itut_t35"
 wmv2dsp_select="idctdsp"
 
 # decoders / encoders
-aac_decoder_select="adts_header mpeg4audio sinewin"
+aac_decoder_select="aacsbr adts_header mpeg4audio sinewin"
 aac_fixed_decoder_select="adts_header mpeg4audio"
 aac_encoder_select="audio_frame_queue lpc sinewin"
 aac_latm_decoder_select="aac_decoder aac_latm_parser"
@@ -3142,6 +3148,7 @@ dds_decoder_select="texturedsp"
 dirac_decoder_select="dirac_parse dwt golomb mpegvideoencdsp qpeldsp videodsp"
 dnxhd_decoder_select="blockdsp idctdsp"
 dnxhd_encoder_select="blockdsp fdctdsp idctdsp mpegvideoenc pixblockdsp videodsp"
+dss_mixed_decoder_select="ds2_decoder g723_1_decoder dss_sp_decoder"
 dvvideo_decoder_select="dvprofile idctdsp"
 dvvideo_encoder_select="dvprofile fdctdsp me_cmp pixblockdsp"
 dxa_decoder_deps="zlib"
@@ -3224,6 +3231,8 @@ motionpixels_decoder_select="bswapdsp"
 mp1_decoder_select="mpegaudio"
 mp1float_decoder_select="mpegaudio"
 mp2_decoder_select="mpegaudio"
+mp2_encoder_select="audio_frame_queue"
+mp2fixed_encoder_select="audio_frame_queue"
 mp2float_decoder_select="mpegaudio"
 mp3_decoder_select="mpegaudio"
 mp3adu_decoder_select="mpegaudio"
@@ -3285,6 +3294,7 @@ rv20_encoder_select="h263_encoder"
 rv30_decoder_select="golomb h264pred h264qpel mpegvideodec rv34dsp"
 rv40_decoder_select="golomb h264pred h264qpel mpegvideodec rv34dsp"
 rv60_decoder_select="videodsp golomb"
+s302m_decoder_suggest="dolby_e_decoder"
 screenpresso_decoder_deps="zlib"
 shorten_decoder_select="bswapdsp"
 sipr_decoder_select="lsp celp_math"
@@ -3339,9 +3349,9 @@ webp_anim_decoder_select="vp8_decoder"
 wmalossless_decoder_select="llauddsp"
 wmapro_decoder_select="sinewin wma_freqs"
 wmav1_decoder_select="sinewin wma_freqs"
-wmav1_encoder_select="sinewin wma_freqs"
+wmav1_encoder_select="audio_frame_queue sinewin wma_freqs"
 wmav2_decoder_select="sinewin wma_freqs"
-wmav2_encoder_select="sinewin wma_freqs"
+wmav2_encoder_select="audio_frame_queue sinewin wma_freqs"
 wmavoice_decoder_select="lsp sinewin"
 wmv1_decoder_select="msmpeg4dec"
 wmv1_encoder_select="msmpeg4enc"
@@ -3585,6 +3595,7 @@ gfxcapture_filter_extralibs="-lstdc++"
 scale_d3d11_filter_deps="d3d11va"
 scale_d3d12_filter_deps="d3d12va ID3D12VideoProcessor"
 deinterlace_d3d12_filter_deps="d3d12va ID3D12VideoProcessor"
+pad_d3d12_filter_deps="d3d12va ID3D12VideoProcessor"
 mestimate_d3d12_filter_deps="d3d12va ID3D12VideoMotionEstimator d3d12_motion_estimator"
 dnn_onnx_d3d12_deps="libonnxruntime d3d12va"
 
@@ -3729,6 +3740,7 @@ aac_parser_select="adts_header mpeg4audio"
 ahx_parser_deps="lgpl_gpl"
 apv_parser_select="cbs_apv"
 av1_parser_select="cbs_av1"
+dra_parser_select="aacsbr"
 evc_parser_select="evcparse"
 ffv1_parser_select="rangecoder"
 ftr_parser_select="adts_header mpeg4audio"
@@ -3923,6 +3935,8 @@ dash_muxer_select="mp4_muxer"
 dash_demuxer_deps="libxml2"
 daud_muxer_select="pcm_rechunk_bsf"
 dirac_demuxer_select="dirac_parser"
+dra_demuxer_select="dra_parser"
+ds2_demuxer_select="dss_demuxer"
 dts_demuxer_select="dca_parser"
 dtshd_demuxer_select="dca_parser"
 dv_demuxer_select="dvprofile"
@@ -3963,7 +3977,7 @@ mlp_demuxer_select="mlp_parser"
 mmf_muxer_select="riffenc"
 mov_demuxer_select="iso_media riffdec"
 mov_demuxer_suggest="iamfdec zlib"
-mov_muxer_select="cbs_apv_lavf cbs_av1_lavf dvprofile iso_media iso_writer riffenc rtpenc_chain vp9_superframe_bsf aac_adtstoasc_bsf ac3_parser"
+mov_muxer_select="cbs_apv_lavf cbs_av1_lavf cbs_h264_lavf cbs_h265_lavf cbs_vp9_lavf dvprofile iso_media iso_writer riffenc rtpenc_chain vp9_superframe_bsf aac_adtstoasc_bsf ac3_parser"
 mov_muxer_suggest="iamfenc"
 mp3_demuxer_select="mpegaudio_parser"
 mp3_muxer_select="mpegaudioheader"
@@ -3981,6 +3995,7 @@ obu_demuxer_select="av1_frame_merge_bsf av1_parser"
 obu_muxer_select="av1_metadata_bsf"
 oga_muxer_select="ogg_muxer"
 ogg_demuxer_select="dirac_parse"
+ogg_demuxer_suggest="flac_parser"
 ogv_muxer_select="ogg_muxer"
 opus_muxer_select="ogg_muxer"
 psp_muxer_select="mov_muxer"
@@ -7416,7 +7431,8 @@ enabled librist           && require_pkg_config librist "librist >= 0.2.7" libri
 enabled librsvg           && require_pkg_config librsvg librsvg-2.0 librsvg-2.0/librsvg/rsvg.h rsvg_handle_new_from_data
 enabled librtmp           && require_pkg_config librtmp librtmp librtmp/rtmp.h RTMP_Socket
 enabled librubberband     && require_pkg_config librubberband "rubberband >= 1.8.1" rubberband/rubberband-c.h rubberband_new -lstdc++ && append librubberband_extralibs "-lstdc++"
-enabled libshine          && require_pkg_config libshine shine shine/layer3.h shine_encode_buffer
+enabled libshine          && { check_pkg_config libshine shine shine/shine.h shine_encoder_delay ||
+                               require_pkg_config libshine shine shine/layer3.h shine_encode_buffer; }
 enabled libsmbclient      && { check_pkg_config libsmbclient smbclient libsmbclient.h smbc_init ||
                                require libsmbclient libsmbclient.h smbc_init -lsmbclient; }
 enabled libsnappy         && require libsnappy snappy-c.h snappy_compress -lsnappy -lstdc++
@@ -7448,7 +7464,7 @@ enabled libvo_amrwbenc    && { check_pkg_config libvo_amrwbenc vo-amrwbenc vo-am
 enabled libvorbis         && require_pkg_config libvorbis vorbis vorbis/codec.h vorbis_info_init &&
                              require_pkg_config libvorbisenc vorbisenc vorbis/vorbisenc.h vorbis_encode_init
 
-enabled whisper           && require_pkg_config whisper "whisper >= 1.7.5" whisper.h whisper_init_from_file_with_params
+enabled whisper           && require_pkg_config whisper "whisper >= 1.7.6" whisper.h whisper_init_from_file_with_params
 
 enabled libvpx            && {
     enabled libvpx_vp8_decoder && {
@@ -7482,6 +7498,9 @@ enabled libx264           && require_pkg_config libx264 x264 "stdint.h x264.h" x
                              require_cpp_condition libx264 x264.h "X264_BUILD >= 158"; } &&
                              check_cpp_condition libx264_hdr10 x264.h "X264_BUILD >= 163" &&
                              check_cpp_condition libx262 x264.h "X264_MPEG2"
+enabled libx264           && check_cpp_condition libx264_interlaced_420_8bit x264.h \
+                             "X264_INTERLACED && (X264_BIT_DEPTH == 0 || X264_BIT_DEPTH == 8) && \
+                             (X264_CHROMA_FORMAT == 0 || X264_CHROMA_FORMAT == X264_CSP_I420)"
 enabled libx265           && require_pkg_config libx265 x265 x265.h x265_api_get &&
                              require_cpp_condition libx265 x265.h "X265_BUILD >= 89"
 enabled libxavs           && require libxavs "stdint.h xavs.h" xavs_encoder_encode "-lxavs $pthreads_extralibs $libm_extralibs"
@@ -8194,6 +8213,11 @@ fi
 enable frame_thread_encoder
 
 enabled asm || { arch=c; disable $ARCH_LIST $ARCH_EXT_LIST; }
+
+# Resolving library dependencies may disable more libraries. Disable their
+# components too before checking the remaining dependencies.
+check_deps $LIBRARY_LIST
+map 'disable_components $v' $LIBRARY_LIST
 
 check_deps $CONFIG_LIST       \
            $CONFIG_EXTRA      \
